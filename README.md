@@ -2,7 +2,7 @@
 
 Founded and maintained by John Mortensen.
 
-Open Coding Society `Pages` is a project designed to support students in their Computer Science education. It offers a wide range of resources including tech talks, code examples, and educational blogs.
+Open Coding Society `webiste` is a project designed to support a personal website. It offers a wide range of resources including tech talks, code examples, and educational blogs.
 
 This GitHub Pages repository can be customized by the blogger to support computer science learning as the student works through the pathways of using Javascript, Python/Flask, Java/Spring. It is intended to support course work for Computer Science and Software Engineering (CSSE), AP Computer Science Principles (APCSP or CSP), AP Computer Science 'A' (APCSA or CSA), and Computer Science Honors (CSH).
 
@@ -13,92 +13,6 @@ This GitHub Pages repository can be customized by the blogger to support compute
 HS students will have the opportunity to create their personal GitHub Pages repository as they progress through their coursework.
 In general, students and instructors are expected to use GitHub Pages to build lessons, complete classroom hacks/challenges and perform exploratory work.
 Exchange of information from this repository to you personal GitHub Pages can be done in many ways...
-
-1. sharing a file, ie: `wget "raw-link.ipynb"`
-2. creating a template from this repository to break off into custom projects
-3. creating a fork to be shared by you and team members to contribute back to OCS `pages`
-
----
-
-## Game runner level selector
-
-When including `runners/game.html` directly, pass `hide_level_select="true"`
-to omit the level selector, or `hide_engine_select="true"` to hide the engine
-selector. Both are shown by default. Hiding a selector does not prevent game
-code from changing levels.
-
-## Progressive runner dependencies
-
-Code, pseudocode, UI/HTML, and editable game runners can carry saved code between
-cells on the same page. Mark the original reusable region with `@provides` and
-the destination starter with `@dependency`. End both regions with `@end`:
-
-```java
-/**
- * A mentoring area.
- * @provides Expertise
- */
-class Expertise {
-    // Student implementation
-}
-/** @end Expertise */
-```
-
-In a later runner, use `@dependency Expertise` instead of `@provides Expertise`
-around its copy of the class. Save the original runner, select **Expertise** in
-the destination's **Dependencies** dropdown, and click **Update dependency**.
-The destination keeps its annotations and all code outside that region. Save it
-after updating; submitted code includes the transferred implementation.
-Multiple dependencies offer **Update all**. Updates use the original saved
-provider, never another runner's dependency copy or unsaved edits. Edited
-destination regions require confirmation before replacement.
-
-Use names unique to the page, and keep regions separate (no nesting). Java,
-JavaScript and SCSS support `/** ... */` or `/* ... */`; Python uses
-`# @provides Helpers` / `# @end Helpers`; CB pseudocode uses `//`; HTML uses
-`<!-- @dependency Card -->` / `<!-- @end Card -->`.
-Tags must occupy comment lines, not share a line with executable code.
-The default region language is the runner's language. For embedded styles in a
-UI runner, explicitly match it on both sides, for example
-`/* @provides Palette scss */` and `/* @dependency Palette scss */`.
-The allowed languages are `java`, `javascript`, `python`, `pseudocode`, `html`,
-`css`, and `scss`. This transfers source only; it does not add SCSS compilation
-or cross-language execution.
-
-Missing saved providers, duplicate names, malformed boundaries, and language
-mismatches are reported without changing the destination. Existing runners
-without tags remain independent. Older saved code without tags is not silently
-rewritten; add the documented tags to that saved code to enable dependencies.
-Tests: `node --test tests/runner_dependencies.test.mjs tests/runner_dependency_controls.test.mjs tests/runner_submission_selection.test.mjs`.
-
-## History
-
-This project is in its 4th revision (aka 4.0).
-
-The project was initially based on a project called Fastpages. But this project has diverged from those roots into an independent entity, in fact most things (like the build system), are completely different.  The decision to separate from Fastpages was influenced by it's deprecation by the original authors.  It is believed by our community that the authors of Fastpages turned toward the support of Quatro.  After that change of direction Fastpages did not align with the OCS `pages` goals. Thus, `pages` has more of a raw development and classroom blogging purpose. But, as we parted we were grateful to Fastpages for their inspiration.  Also, this project originations were focused around the GitHub Pages Minima theme and still uses it as a remote.
-
-### License
-
-The Apache license has its roots in Fastpages.  Thus, it carries that license forward.  However, most of the code is likely unrecognizable from those original roots.
-
-### Key Features
-
-- **Code Examples**: Provides practical coding examples in JavaScript, including a platformer game, and frontend code for user databases using Python and Java backends.
-- **Educational Blogs**: Offers instructional content on various topics such as developer tools setup, deployment on AWS, SQL databases, machine learning, and data structures. It utilizes Jupyter Notebooks for interactive lessons and coding challenges, often referred to as `hacks`.
-- **Tools and Integrations**: Features GitHub actions for blog publishing, Utterances for blog commenting, local development support via Makefile and scripts, and styling with the Minima Theme and SASS. It also includes an Agile Toolkit to assist in Student Teaching, Assignment Tracking, Live Reviews, and more.
-- **Keyboard Shortcuts**: Pages supports keyboard shortcuts using `Alt+Shift+key` (e.g. `Alt+Shift+C` for calendar, `Alt+Shift+H` for home, `Alt+Shift+S` for student toolkit). Press `Alt+Shift+?` to see all shortcuts. These use a non-conflicting modifier so browser defaults (copy, save, print, etc.) are unaffected.
-
-### Contributions
-
-- **Notable Contributions**: Highlights significant contributions to the project, including theme development, search and tagging functionality, GitHub API integration, and the incorporation of GitHub Projects into GitHub pages. Contributors such as Tirth Thakker, Mirza Beg, and Toby Ledder have played crucial roles in these developments.
-
-- **Blog Contributions**:  Often students contribute articles and blogs to this project.  Their names are typically listed in the front matter of their contributing post.
-
-### Mentorship
-
-OCS's AI initiatives have also benefited from mentorship and technical discussions with **Eduardo Revollo, Founder/CEO of Prometheus**. OCS welcomes continued collaboration with industry practitioners as students explore open intelligence, AI infrastructure, and practical applications of emerging technology.
-
-The RFID-based Classroom Presence System has benefited from the mentorship of **Dr. Douglas Fenner, President of Fenner Consulting Group**, whose guidance has shaped its hardware design, integration with OCS, and research direction. OCS welcomes continued collaboration with mentors as students build connected classroom systems.
 
 ---
 
