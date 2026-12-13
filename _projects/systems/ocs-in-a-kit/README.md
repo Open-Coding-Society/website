@@ -187,10 +187,9 @@ and deploys the **Pages site**. It does not construct or update the derivative
 repositories, and it should continue to run independently.
 
 The manual [`website-transfer.yml`](../../../.github/workflows/website-transfer.yml)
-now prepares a Website branch. A future `.github/workflows/construct-derivatives.yml` in
-**Pages**. This file does not exist yet. It would start on a Pages `main` push
-or a manual dispatch, and coordinate separate Website, Business, and Education
-jobs:
+now prepares a Website branch. A future `.github/workflows/construct-derivatives.yml`
+in **Pages** could start on a Pages `main` push or a manual dispatch, and
+coordinate separate Website, Business, and Education jobs:
 
 1. Check out the selected Pages commit.
 2. Call the appropriate Ruby **constructor** under this project to assemble
@@ -213,20 +212,11 @@ Pages. Organization-owned repositories remain separate from both workflows.
 
 ### Direct update or pull request?
 
-**Recommendation: direct bot commits after validation.** Since the derivative
-repositories are generated and humans do not edit them, a separate pull request
-for every update would add a second approval queue without adding a source of
-changes. Review happens on Pages; the automation validates the staged result
-before committing it to each derivative's default branch. Each repository
-retains ordinary Git history for audit and rollback. Its deployment workflow
-can run after the bot's commit; verify the chosen GitHub App event behavior and
-branch rules during setup.
-
-An automated pull request remains an option if a repository needs an explicit
-release gate, but is not the proposed default. If a target contains unexpected
-manual changes or its branch changes during an update, stop and report the
-conflict rather than force-pushing or silently overwriting it. Credentials must
-be limited to the required repositories and never written into generated files.
+The current Website workflow pushes a review branch, not a direct update.
+Matching source files are replaced, but Website-only files outside the prior
+managed-file list are retained. GitHub reviews and merges the branch against
+the current target; the workflow never force-pushes. Credentials must be
+limited to the required repositories and never written into generated files.
 
 ## Local Website preview
 
@@ -296,6 +286,7 @@ does not publish them as site pages.
 ruby _projects/systems/ocs-in-a-kit/tests/website_plan_test.rb
 ruby _projects/systems/ocs-in-a-kit/tests/website_access_check_test.rb
 ruby _projects/systems/ocs-in-a-kit/tests/website_stage_test.rb
+ruby _projects/systems/ocs-in-a-kit/tests/website_sync_test.rb
 bundle exec ruby _projects/systems/ocs-in-a-kit/tests/website_preview_test.rb
 bundle exec ruby scripts/test_system_project_distribution.rb
 ```
