@@ -1,6 +1,0 @@
-{
-  "standard": true,
-  "files": [
-    { "source": "index.md", "destination": "navigation/projects/onboarding/index.md" }
-  ]
-}

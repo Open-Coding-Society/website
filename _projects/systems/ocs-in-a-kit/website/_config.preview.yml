@@ -1,7 +1,0 @@
----
-website_preview: false
-minima:
-  nav_pages:
-  - index.md
-  - navigation/projects/topics/topics.md
-  - navigation/about.md

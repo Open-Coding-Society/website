@@ -7,7 +7,6 @@
 @import "bathroom";
 @import "blogs";
 @import "projects/all";  // Auto-generated project imports
-@import "announcement-calendar";
 @import "chatbot";
 @import "forms/code-runner";
 @import "forms/reflection-runner";
@@ -42,11 +41,8 @@
 @import "materials/main.scss";
 @import "elements/main.scss";
 @import "natm-2025-tri1.scss";
-@import "timeline";
-@import "lesson-player";
 @import "documentation";
 @import "api-documentation";
-@import "projects/grades/submissions";
 @import "open-coding/pixel-submit-widget";
 @import "open-coding/grading_modules";
 
@@ -58,15 +54,11 @@ textarea,
 select {
     background-color: $background;
 }
-@import "projects/profile/profile-gist-connection";
 @import "dashboard-v2";
 @import "preferences";
-@import "projects/grades/analytics-dashboard";
 @import "calendar-v2";
 @import "bathroom-pass-v2";
-@import "projects/grades/view-grades";
 @import "opencsplus-shell";
-@import "projects/grades/retrospective";
 
 // Shared by page partials above: several of them toggle the
 // literal class "hidden" from JS (a Tailwind-style utility, not a grammar
