@@ -1,6 +1,0 @@
-{
-  "standard": true,
-  "files": [
-    { "source": "plugins/website_preview.rb", "destination": "_plugins/projects/ocs-in-a-kit/website_preview.rb" }
-  ]
-}

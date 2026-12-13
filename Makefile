@@ -33,10 +33,10 @@ DESTINATION_DIRECTORY = _posts
 PROJECT_FILE := _projects/.makeprojects
 
 # All registered projects (strip comments/blank lines, ignore metadata)
-ALL_PROJECTS := $(shell awk -F: '/^[[:space:]]*(\#|$$)/ { next } { print $$1 }' $(PROJECT_FILE))
+ALL_PROJECTS := $(shell awk -F: '/^[[:space:]]*(\043|$$)/ { next } { print $$1 }' $(PROJECT_FILE))
 
 # Match complete comma-separated tags, independent of their order.
-projects_with_tag = $(shell awk -F: -v tag='$(1)' '/^[[:space:]]*(\#|$$)/ { next } { n = split($$2, tags, ","); for (i = 1; i <= n; i++) if (tags[i] == tag) { print $$1; break } }' $(PROJECT_FILE))
+projects_with_tag = $(shell awk -F: -v tag='$(1)' '/^[[:space:]]*(\043|$$)/ { next } { n = split($$2, tags, ","); for (i = 1; i <= n; i++) if (tags[i] == tag) { print $$1; break } }' $(PROJECT_FILE))
 DEV_PROJECTS := $(call projects_with_tag,dev)
 WEBSITE_PROJECTS := $(call projects_with_tag,website)
 BUSINESS_PROJECTS := $(call projects_with_tag,business)
@@ -459,8 +459,13 @@ watch-rebuild:
 
 # Development mode: incremental project build, then converts files on save.
 # Runs in background - use 'make stop' to stop, 'tail -f /tmp/jekyll4500.log' to view logs
-WEBSITE_PREVIEW_PROJECTS := $(sort $(WEBSITE_PROJECTS) systems/ocs-in-a-kit)
+WEBSITE_PREVIEW_HELPER := $(filter systems/ocs-in-a-kit,$(ALL_PROJECTS))
+WEBSITE_PREVIEW_PROJECTS := $(sort $(WEBSITE_PROJECTS) $(WEBSITE_PREVIEW_HELPER))
+ifneq ($(WEBSITE_PREVIEW_HELPER),)
 WEBSITE_CONFIG := _config.yml,_projects/systems/ocs-in-a-kit/website/_config.preview.yml
+else
+WEBSITE_CONFIG := _config.yml
+endif
 
 website:
 	@$(MAKE) dev $(WEBSITE_PREVIEW_PROJECTS) ORIGINAL_GOALS="dev $(WEBSITE_PREVIEW_PROJECTS)" JEKYLL_CONFIG="$(WEBSITE_CONFIG)"

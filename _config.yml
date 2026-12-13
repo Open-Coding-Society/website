@@ -8,7 +8,7 @@ baseurl: "/website"
 future: true
 default_course: csse
 google_client_id: 65827797404-ccjleg7jg4g2an8ddpmhnlca4ii2gk8q.apps.googleusercontent.com
-spring: true
+spring: false
 ocs_ai_url: https://ai.opencodingsociety.com
 events:
   timezone: America/Los_Angeles
@@ -125,3 +125,6 @@ exclude:
 - _projects
 - venv
 - blueprints_capstone
+courses_enabled: false
+messages_enabled: false
+profile_enabled: false
