@@ -1,8 +1,8 @@
 # Website trial projects
-games/gamify:website
+games/gamify:website,business
 lessons/about:website
-systems/login:dev,website
-systems/microblog:dev,website
-systems/topics:dev,website
-systems/gamebuilder:dev,website
-systems/ui-builder:website
+systems/login:dev,website,business
+systems/microblog:dev,website,business
+systems/topics:dev,website,business
+systems/gamebuilder:dev,website,business
+systems/ui-builder:website,business
