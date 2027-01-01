@@ -1,0 +1,140 @@
+# Keeps Website up to date with Pages. Stages the current Pages main with the kit's own
+# scripts, builds and checks the result, commits it to main, then starts the deploy.
+# A failed build or check leaves main and the live site as they were.
+#
+# Two jobs on purpose: the first runs Pages' scripts and installs packages, so it can only
+# read. The second can write, and runs none of that: it applies the patch the first one made.
+name: Sync from Pages
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-from-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'Open-Coding-Society/website'
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+      revision: ${{ steps.sync.outputs.revision }}
+      base: ${{ steps.target.outputs.commit }}
+      sha256: ${{ steps.sync.outputs.sha256 }}
+    steps:
+      # Its commit is recorded here, before any Pages script runs.
+      - uses: actions/checkout@v5
+        id: target
+        with:
+          ref: main
+          path: website
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: Open-Coding-Society/pages
+          ref: main
+          path: pages
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+      - name: Stage and sync
+        id: sync
+        run: |
+          set -euo pipefail
+          tools=pages/_projects/systems/ocs-in-a-kit/scripts
+          manifest=.website-managed-files.json
+          cp "website/$manifest" "$RUNNER_TEMP/old.json"
+          ruby "$tools/derivative_stage.rb" website "$RUNNER_TEMP/staged"
+          ruby "$tools/derivative_sync.rb" website "$RUNNER_TEMP/staged" website
+          # Only the files Pages manages, old and new, are ever committed.
+          ruby -rjson -e 'old, new = ARGV.map { |f| JSON.parse(File.read(f)) }; print (old + new).uniq.join("\0"), "\0"' \
+            "$RUNNER_TEMP/old.json" "website/$manifest" > "$RUNNER_TEMP/managed"
+          cd website
+          ruby -e '
+            tracked = IO.popen(%w[git ls-files -z], &:read).split("\0")
+            # Pages also holds a copy of the deploy workflow. A sync never changes .github/, so leave it out here.
+            paths = File.binread(ARGV[0]).split("\0").reject { |p| p.start_with?(".github/") }
+              .select { |p| File.file?(p) || tracked.include?(p) }
+            File.binwrite(ARGV[0], paths.join("\0") + "\0")' "$RUNNER_TEMP/managed"
+          git add -f -A --pathspec-from-file="$RUNNER_TEMP/managed" --pathspec-file-nul
+          if [ -n "$(git status --porcelain -- .github)" ]; then
+            echo "::warning::Pages has a different .github/ for Website. A sync leaves it out, so copy that change over by hand."
+            git checkout -q -- .github
+          fi
+          revision=$(git -C ../pages rev-parse HEAD)
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Website already matches Pages $revision." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --cached --stat | tail -1 >> "$GITHUB_STEP_SUMMARY"
+            git diff --cached --binary --no-renames > "$RUNNER_TEMP/sync.patch"
+            echo "sha256=$(sha256sum "$RUNNER_TEMP/sync.patch" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Keep the changes for the publish job
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-patch
+          path: ${{ runner.temp }}/sync.patch
+          retention-days: 3
+      - name: Install Ruby dependencies
+        if: steps.sync.outputs.changed == 'true'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+          working-directory: website
+          bundler-cache: true
+      - name: Build and check Website
+        if: steps.sync.outputs.changed == 'true'
+        working-directory: website
+        run: .github/scripts/build-site.sh
+
+  publish:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: sync-patch
+          path: ${{ runner.temp }}/patch
+      - name: Commit to main and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ needs.build.outputs.revision }}
+          BASE: ${{ needs.build.outputs.base }}
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          if [ "$(git rev-parse HEAD)" != "$BASE" ]; then
+            echo "::error::main moved during the build; the next sync will pick it up."; exit 1
+          fi
+          patch="$RUNNER_TEMP/patch/sync.patch"
+          # The hash was recorded before the build ran, so the build can't have changed the patch.
+          echo "$SHA256  $patch" | sha256sum --check --quiet
+          git apply --index "$patch"
+          if git diff --cached --name-only --no-renames HEAD | grep -E '^"?\.github/'; then
+            echo "::error::A sync from Pages must not change .github/"; exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Update Website from Pages $REVISION"
+          git push origin HEAD:refs/heads/main
+          # A push made with GITHUB_TOKEN doesn't start other workflows, so start the deploy here.
+          gh workflow run jekyll-gh-pages.yml --ref main
+          echo "Synced to Pages $REVISION and started the deploy." >> "$GITHUB_STEP_SUMMARY"
